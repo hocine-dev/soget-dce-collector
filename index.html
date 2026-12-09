@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dossiers d’appels d’offres</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #14243b;
+      background: #f4f7fb;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none; }
+    body { margin: 0; }
+    main {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: clamp(14px, 3vw, 36px);
+    }
+    h1 { margin: 0 0 20px; font-size: clamp(24px, 4vw, 32px); }
+    h2 { margin: 0 0 16px; font-size: 19px; }
+    .muted { color: #526379; }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 16px;
+      background: #1767c7;
+      color: white;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+    button.secondary { background: #ecf3fc; color: #18549a; }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 2px solid #1767c7; outline-offset: 3px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      border-bottom: 1px solid #cbd6e2;
+    }
+    .tabs button {
+      border: 1px solid transparent;
+      border-radius: 10px 10px 0 0;
+      padding: 14px 10px;
+      background: #e8eef5;
+      color: #344760;
+    }
+    .tabs button[aria-selected="true"] {
+      border-color: #cbd6e2;
+      border-bottom: 3px solid #1767c7;
+      background: white;
+      color: #174e90;
+    }
+    .tab-panel {
+      flex: 1;
+      border: 1px solid #cbd6e2;
+      border-top: 0;
+      border-radius: 0 0 12px 12px;
+      padding: clamp(16px, 3vw, 32px);
+      background: white;
+    }
+    #savedPanel {
+      padding: 0;
+      background: #f5f7fb;
+    }
+    .saved-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 30px 42px;
+      background: linear-gradient(110deg, #14213b, #243e65);
+      color: #fff;
+    }
+    .saved-header h2 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.15;
+      letter-spacing: -.035em;
+    }
+    .saved-heading { display: flex; align-items: center; gap: 14px; }
+    .saved-count {
+      margin: 0;
+      border: 1px solid #ffffff3d;
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #ffffff10;
+      color: #dceaff;
+      font-size: .8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .saved-refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 8px 14px;
+      background: #fff;
+      color: #1a469c;
+    }
+    .saved-refresh:hover:not(:disabled) { background: #edf2ff; }
+    .saved-refresh span { font-size: 1.125rem; line-height: 1; }
+    .saved-workspace { padding: 28px 42px 36px; }
+    .saved-table {
+      border: 1px solid #dde4ee;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 2px 6px #19345608;
+    }
+    .saved-feedback {
+      margin: 0 0 12px;
+      padding: 10px 13px;
+      border: 1px solid #cbdbf4;
+      border-radius: 8px;
+      background: #eaf1ff;
+      color: #203d73;
+      font-size: .875rem;
+      line-height: 1.45;
+    }
+    .saved-feedback[data-state="error"] { border-color: #eed5ae; background: #fff5e5; color: #754509; }
+    .saved-state {
+      margin: 0;
+      padding: 46px 18px;
+      color: #526179;
+      text-align: center;
+    }
+    .saved-list { margin: 0; padding: 0; list-style: none; }
+    .saved-list li {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+    }
+    .saved-list li + li { border-top: 1px solid #dde4ee; }
+    .saved-list h3 {
+      margin: 0;
+      color: #17233c;
+      font-size: 1rem;
+      font-weight: 650;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .saved-folder-icon {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #dfe8ff;
+      border-radius: 10px;
+      background: #edf3ff;
+      color: #3e63b3;
+    }
+    .saved-folder-icon::before, .saved-folder-icon::after {
+      position: absolute;
+      left: 10px;
+      box-sizing: border-box;
+      border: 1.5px solid currentColor;
+      content: "";
+    }
+    .saved-folder-icon::before { top: 15px; width: 18px; height: 13px; border-radius: 2px; }
+    .saved-folder-icon::after {
+      top: 11px;
+      width: 8px;
+      height: 5px;
+      border-bottom: 0;
+      border-radius: 2px 2px 0 0;
+    }
+    .saved-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      border: 1px solid #cdd8ea;
+      padding: 7px 10px;
+      background: #fff;
+      color: #244477;
+      font-size: .875rem;
+    }
+    .saved-open:hover:not(:disabled) { border-color: #a9bfe6; background: #edf3ff; }
+    .msg:empty { display: none; }
+
+    #searchPanel {
+      --search-accent: #1b53d4;
+      --search-ink: #17233c;
+      --search-muted: #526179;
+      --search-border: #dde4ee;
+      --search-surface: #fff;
+      --search-gutter: 42px;
+      padding: 0;
+      background: #f5f7fb;
+      color: var(--search-ink);
+    }
+
+    .search-header {
+      position: relative;
+      isolation: isolate;
+      padding: 44px var(--search-gutter) 36px;
+      background: radial-gradient(ellipse at 94% 0%, #274a78, transparent 62%), #14213b;
+      color: #fff;
+    }
+    .search-header::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-image: radial-gradient(circle, #b8d7ff 1px, transparent 1px);
+      background-size: 15px 15px;
+      mask-image: radial-gradient(ellipse at 94% 12%, #000, transparent 62%);
+      opacity: .25;
+      content: "";
+      pointer-events: none;
+    }
+    .search-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .search-heading h2 {
+      margin: 0;
+      font-size: 42px;
+      font-weight: 720;
+      letter-spacing: -.045em;
+      line-height: 1.1;
+    }
+    .search-source {
+      margin: 0;
+      border: 1px solid #ffffff3d;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: #ffffff10;
+      color: #dceaff;
+      font-size: .8125rem;
+    }
+    .search-source strong { color: #fff; }
+    .search-console {
+      border: 1px solid #ffffff70;
+      border-radius: 14px;
+      padding: 22px;
+      background: var(--search-surface);
+      color: var(--search-ink);
+      box-shadow: 0 8px 26px #0c193c45;
+    }
+    .search-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 136px auto;
+      align-items: end;
+      gap: 14px;
+    }
+    .search-field { display: grid; min-width: 0; gap: 6px; }
+    .search-field > span:first-child { font-size: .8125rem; font-weight: 650; }
+    .search-input { position: relative; }
+    .search-input .search-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-57%); color: #657693; pointer-events: none; }
+    .search-field input {
+      width: 100%;
+      min-height: 47px;
+      border: 1px solid #c9d4e5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fbfcff;
+      color: var(--search-ink);
+      font: inherit;
+    }
+    .search-input input { padding-left: 40px; }
+    .search-field input::placeholder { color: #64728a; }
+    .search-icon {
+      position: relative;
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      margin-right: 2px;
+      border: 1.7px solid currentColor;
+      border-radius: 50%;
+      flex: none;
+    }
+    .search-icon::after {
+      position: absolute;
+      right: -5px;
+      bottom: -3px;
+      width: 6px;
+      height: 1.7px;
+      border-radius: 3px;
+      background: currentColor;
+      transform: rotate(45deg);
+      content: "";
+    }
+    .search-submit, .offer-download {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      min-height: 47px;
+      padding-inline: 16px;
+      background: var(--search-accent);
+    }
+    .search-submit:hover:not(:disabled), .offer-download:hover:not(:disabled) { background: #1544b2; }
+    .keyword-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 15px;
+    }
+    .keyword-bar > span { margin-right: 3px; color: var(--search-muted); font-size: .8125rem; }
+    .keyword-bar button {
+      border: 1px solid var(--search-border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #fff;
+      color: #3c4b65;
+      font-size: .8125rem;
+      font-weight: 550;
+    }
+    .keyword-bar button[aria-pressed="true"], .keyword-bar button:hover {
+      border-color: #b7caff;
+      background: #edf2ff;
+      color: #1a469c;
+    }
+    .keyword-bar button[aria-pressed="true"]::before {
+      display: inline-block;
+      width: 7px;
+      height: 4px;
+      margin: 0 6px 2px 0;
+      border-bottom: 1.5px solid currentColor;
+      border-left: 1.5px solid currentColor;
+      transform: rotate(-45deg);
+      content: "";
+    }
+
+    .search-results { padding: 36px var(--search-gutter); }
+    .results-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .results-heading h2 { margin: 0; font-size: 25px; letter-spacing: -.025em; }
+    .results-count {
+      margin: 0;
+      border: 1px solid var(--search-border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #fff;
+      color: var(--search-muted);
+      font-size: .8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .search-feedback {
+      margin: 0 0 12px;
+      border: 1px solid #cbdbf4;
+      border-radius: 8px;
+      padding: 10px 13px;
+      background: #eaf1ff;
+      color: #203d73;
+      font-size: .875rem;
+      line-height: 1.45;
+    }
+    .search-feedback[data-state="error"] { border-color: #eed5ae; background: #fff5e5; color: #754509; }
+    .search-feedback[data-state="success"] { border-color: #bcdfd0; background: #e9f8f1; color: #1e5b46; }
+    .results-table {
+      overflow: hidden;
+      border: 1px solid var(--search-border);
+      border-radius: 13px;
+      background: var(--search-surface);
+      box-shadow: 0 2px 6px #19345608;
+    }
+    .offer-list { margin: 0; padding: 0; list-style: none; }
+    .offer-list li + li { border-top: 1px solid var(--search-border); }
+    .offer-row {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 15px;
+      padding: 16px 18px;
+    }
+    .offer-icon {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 1px solid #dfe8ff;
+      border-radius: 10px;
+      background: #edf3ff;
+      color: #3e63b3;
+    }
+    .document-icon {
+      display: block;
+      width: 14px;
+      height: 18px;
+      border: 1.5px solid currentColor;
+      border-radius: 2px;
+      background:
+        linear-gradient(currentColor, currentColor) 3px 6px / 6px 1px no-repeat,
+        linear-gradient(currentColor, currentColor) 3px 10px / 6px 1px no-repeat;
+    }
+    .offer-title { margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+    .offer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin: 5px 0 0;
+      color: var(--search-muted);
+      font-size: .8125rem;
+    }
+    .offer-warning { border-radius: 4px; padding: 2px 6px; background: #fff1d8; color: #754509; }
+    .offer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .offer-download { min-width: 118px; min-height: 38px; padding: 7px 11px; font-size: .875rem; }
+    .offer-link, .results-pagination button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      min-height: 38px;
+      border: 1px solid #cdd8ea;
+      border-radius: 8px;
+      padding: 7px 10px;
+      background: #fff;
+      color: #244477;
+      font-size: .875rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .offer-link:hover, .results-pagination button:hover:not(:disabled) { background: #edf3ff; border-color: #a9bfe6; }
+    .results-empty {
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      padding: 70px 18px;
+      text-align: center;
+    }
+    .results-empty[hidden], .results-pagination[hidden] { display: none; }
+    .results-empty .offer-icon { width: 48px; height: 48px; margin-bottom: 4px; }
+    .results-empty strong { font-size: 1.0625rem; }
+    .results-empty p { max-width: 32ch; margin: 0; color: var(--search-muted); line-height: 1.5; }
+    .results-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--search-border);
+      padding: 12px 18px;
+      background: #fcfdff;
+      color: var(--search-muted);
+      font-size: .875rem;
+    }
+    .pagination-buttons { display: flex; gap: 7px; }
+    .download-dialog {
+      width: 520px;
+      max-height: 85vh;
+      border: 1px solid #d5dfed;
+      border-radius: 16px;
+      padding: 25px;
+      background: #fff;
+      color: #17233c;
+      box-shadow: 0 20px 70px #0f1f3a55;
+    }
+    .download-dialog::backdrop { background: #14213b94; }
+    .download-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .download-dialog-header form { margin: 0; }
+    .download-dialog-header button { padding: 8px 11px; font-size: .875rem; }
+    .download-dialog-heading { display: flex; align-items: center; gap: 10px; }
+    .download-dialog-heading h2 { margin: 0; font-size: 23px; letter-spacing: -.025em; }
+    .download-status-icon {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: none;
+      place-items: center;
+      border-radius: 50%;
+      background: #eaf1ff;
+      color: #244b9e;
+      font-weight: 720;
+    }
+    .download-dialog[data-state="success"] .download-status-icon { background: #e9f8f1; color: #1e5b46; }
+    .download-dialog[data-state="error"] .download-status-icon { background: #fff1d8; color: #754509; }
+    .download-context { margin: 18px 0 0; padding: 12px 14px; border-radius: 9px; background: #f5f7fb; }
+    .download-context p { margin: 0; overflow-wrap: anywhere; }
+    #downloadSubject { font-weight: 650; }
+    #downloadReference { margin-top: 4px; color: #526179; font-size: .875rem; }
+    .download-receipt { margin: 16px 0 0; font-size: .875rem; }
+    .download-receipt div { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr); gap: 8px; padding: 5px 0; }
+    .download-receipt div[hidden] { display: none; }
+    .download-receipt dt { color: #526179; }
+    .download-receipt dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .download-error { margin-top: 16px; padding: 12px 14px; border: 1px solid #eed5ae; border-radius: 8px; background: #fff5e5; color: #754509; }
+    .download-error p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    #downloadErrorStep { margin-bottom: 5px; font-size: .875rem; font-weight: 650; }
+    .download-refresh-status { margin: 16px 0 0; color: #526179; font-size: .875rem; line-height: 1.5; }
+    .download-dialog .offer-link { margin-top: 14px; }
+    .download-dialog .offer-link[hidden] { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Dossiers d’appels d’offres</h1>
+  <div class="tabs" role="tablist" aria-label="Dossiers d’appels d’offres">
+    <button id="savedTab" type="button" role="tab" aria-selected="true" aria-controls="savedPanel">Dossiers existants</button>
+    <button id="searchTab" type="button" role="tab" aria-selected="false" aria-controls="searchPanel" tabindex="-1">Rechercher et télécharger</button>
+  </div>
+
+  <section id="savedPanel" class="tab-panel" role="tabpanel" aria-labelledby="savedTab" tabindex="0">
+    <header class="saved-header">
+      <div class="saved-heading">
+        <h2>Dossiers enregistrés</h2>
+        <p class="saved-count" id="savedCount" role="status" hidden></p>
+      </div>
+      <button class="saved-refresh" id="refreshSavedBtn" type="button"><span aria-hidden="true">↻</span> Actualiser</button>
+    </header>
+    <div class="saved-workspace">
+      <p class="saved-feedback msg" id="archiveMessage" role="status"></p>
+      <p class="saved-feedback msg" id="folderMessage" role="status"></p>
+      <div class="saved-table">
+        <ul class="saved-list" id="savedOffers" role="list"></ul>
+        <p class="saved-state msg" id="savedMessage" role="status">Chargement des dossiers…</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="searchPanel" class="tab-panel" role="tabpanel" aria-labelledby="searchTab" hidden>
+    <header class="search-header">
+      <div class="search-heading">
+        <h2>Recherche d’appels d’offres</h2>
+        <p class="search-source">Source <strong>PLACE</strong></p>
+      </div>
+      <form class="search-console" id="searchForm">
+        <div class="search-fields">
+          <label class="search-field keyword-field">
+            <span>Mots-clés</span>
+            <span class="search-input">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input type="search" id="terms" value="logistique, transport de marchandises, manutention, entreposage, fret, portuaire" placeholder="Ex. logistique, transport" required>
+            </span>
+          </label>
+          <label class="search-field">
+            <span>Limite d’avis</span>
+            <input type="number" id="maximum" min="1" max="100" value="100" required>
+          </label>
+          <button class="search-submit" id="searchBtn" type="submit">
+            <span class="search-icon" aria-hidden="true"></span><span id="searchButtonLabel">Rechercher</span>
+          </button>
+        </div>
+        <div class="keyword-bar" id="keywordShortcuts" role="group" aria-labelledby="keywordLabel">
+          <span id="keywordLabel">Mots-clés rapides</span>
+          <button type="button" data-keyword="logistique" aria-pressed="true">Logistique</button>
+          <button type="button" data-keyword="transport de marchandises" aria-pressed="true">Transport</button>
+          <button type="button" data-keyword="manutention" aria-pressed="true">Manutention</button>
+          <button type="button" data-keyword="entreposage" aria-pressed="true">Entreposage</button>
+          <button type="button" data-keyword="fret" aria-pressed="true">Fret</button>
+          <button type="button" data-keyword="portuaire" aria-pressed="true">Portuaire</button>
+        </div>
+      </form>
+    </header>
+
+    <section class="search-results" id="catalogue" aria-labelledby="catalogueHeading">
+      <div class="results-heading">
+        <h2 id="catalogueHeading">Dossiers à télécharger</h2>
+        <p id="offerCount" class="results-count" hidden></p>
+      </div>
+      <p class="search-feedback msg" id="message" role="status"></p>
+      <p class="search-feedback msg" id="offerMessage" role="status"></p>
+      <div class="results-table" id="offerListPanel" aria-busy="true">
+        <div class="results-empty" id="offerEmpty">
+          <span class="offer-icon" aria-hidden="true"><span class="search-icon"></span></span>
+          <strong id="offerEmptyTitle">Chargement des dossiers…</strong>
+          <p id="offerEmptyText" hidden></p>
+        </div>
+        <ul class="offer-list" id="offers" role="list"></ul>
+        <nav class="results-pagination" id="offerNavigation" aria-label="Pagination des dossiers" hidden>
+          <span id="offerPager"></span>
+          <div class="pagination-buttons">
+            <button type="button" id="prevOffer"><span aria-hidden="true">‹</span> Précédent</button>
+            <button type="button" id="nextOffer">Suivant <span aria-hidden="true">›</span></button>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </section>
+</main>
+
+<dialog class="download-dialog" id="downloadDialog" aria-labelledby="downloadDialogTitle">
+  <div class="download-dialog-header">
+    <div class="download-dialog-heading">
+      <span class="download-status-icon" id="downloadStatusIcon" aria-hidden="true"></span>
+      <h2 id="downloadDialogTitle" aria-live="polite"></h2>
+    </div>
+    <form method="dialog"><button class="secondary" type="submit" autofocus>Fermer</button></form>
+  </div>
+  <div class="download-context">
+    <p id="downloadSubject"></p>
+    <p id="downloadReference"></p>
+  </div>
+  <dl class="download-receipt" id="downloadReceipt" hidden>
+    <div id="downloadFileRow" hidden><dt>Archive reçue</dt><dd id="downloadFile"></dd></div>
+    <div id="downloadPiecesRow" hidden><dt>Pièces reçues</dt><dd id="downloadPieces"></dd></div>
+  </dl>
+  <div class="download-error" id="downloadError" role="alert" hidden>
+    <p id="downloadErrorStep" hidden></p>
+    <p id="downloadErrorMessage"></p>
+  </div>
+  <p class="download-refresh-status msg" id="downloadRefreshStatus" role="status"></p>
+  <a class="offer-link" id="downloadPlaceLink" target="_blank" rel="noopener noreferrer" hidden>Ouvrir sur PLACE <span aria-hidden="true">↗</span></a>
+</dialog>
+
+<script>
+const el = id => document.getElementById(id);
+const tabs = Array.from(document.querySelectorAll('.tabs [role="tab"]'));
+const keywordButtons = Array.from(el('keywordShortcuts').querySelectorAll('button[data-keyword]'));
+const pendingDownloads = new Set();
+let offerPage = 1;
+let offerPages = 1;
+let offerRequest = 0;
+let savedRequest = 0;
+let hasSearched = false;
+let downloadAttempt = 0;
+let savedRefreshQueue = Promise.resolve();
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char =>
+    ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]
+  );
+}
+
+function safeLink(url) {
+  try {
+    const link = new URL(url);
+    return link.protocol === 'https:' ? link.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function countLabel(count, singular, plural) {
+  return `${count} ${count <= 1 ? singular : plural}`;
+}
+
+async function api(url, options) {
+  const response = await fetch(url, options).catch(() => {
+    throw new Error('Connexion au serveur impossible. Vérifiez que l’application est lancée, puis réessayez.');
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) {
+    const message = typeof result?.detail === 'string' && result.detail.trim()
+      ? result.detail
+      : response.ok ? 'La réponse du serveur est illisible.' : 'Le serveur a répondu avec le code HTTP ' + response.status + '.';
+    throw new Error(message);
+  }
+  return result;
+}
+
+function setFeedback(id, text, state = 'info') {
+  const message = el(id);
+  message.dataset.state = state;
+  message.textContent = text;
+}
+
+async function refreshSavedOffers() {
+  const request = ++savedRequest;
+  const message = el('savedMessage');
+  try {
+    const {items} = await api('/api/tenders/saved');
+    if (request !== savedRequest) return;
+    el('savedOffers').innerHTML = items.map(item =>
+      '<li><span class="saved-folder-icon" aria-hidden="true"></span>' +
+      '<h3>' + escapeHtml(item.title) + '</h3>' +
+      '<button class="saved-open" type="button" data-folder="' + escapeHtml(item.folder) +
+      '">Ouvrir le dossier <span aria-hidden="true">↗</span></button></li>'
+    ).join('');
+    el('savedCount').textContent = countLabel(items.length, 'dossier disponible', 'dossiers disponibles');
+    el('savedCount').hidden = false;
+    message.textContent = items.length ? '' : 'Aucun dossier enregistré.';
+  } catch {
+    if (request === savedRequest) {
+      message.textContent = 'Impossible d’afficher les dossiers. Actualisez la page.';
+    }
+  }
+}
+
+async function openSavedFolder(event) {
+  const button = event.target.closest('button[data-folder]');
+  if (!button) return;
+  button.disabled = true;
+  setFeedback('folderMessage', 'Ouverture du dossier…');
+  try {
+    await api('/api/tenders/saved/' + encodeURIComponent(button.dataset.folder) + '/open', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: '{}'
+    });
+    setFeedback('folderMessage', '');
+  } catch {
+    setFeedback('folderMessage', 'Impossible d’ouvrir le dossier. Vérifiez que l’application est lancée dans votre session Linux.', 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function refreshSavedDossiers() {
+  const button = el('refreshSavedBtn');
+  button.disabled = true;
+  setFeedback('archiveMessage', 'Extraction et analyse des dossiers en cours…');
+  try {
+    const result = await api('/api/tenders/saved/refresh', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: '{}'
+    });
+    await refreshSavedOffers();
+    const summary = [];
+    if (result.extracted) {
+      summary.push(countLabel(result.extracted, 'archive extraite et supprimée.', 'archives extraites et supprimées.'));
+    }
+    if (result.failed) {
+      summary.push(countLabel(result.failed, 'archive conservée après un échec.', 'archives conservées après un échec.'));
+    }
+    if (result.analysed) {
+      summary.push(countLabel(result.analysed, 'dossier analysé.', 'dossiers analysés.'));
+    }
+    if (result.unreadable) {
+      summary.push(countLabel(result.unreadable, 'dossier sans texte lisible.', 'dossiers sans texte lisible.'));
+    }
+    if (result.analysis_failed) {
+      summary.push(countLabel(result.analysis_failed, 'titre à réessayer.', 'titres à réessayer.'));
+    }
+    if (result.model_unavailable) {
+      summary.push('Qwen est indisponible. Les dossiers en attente seront repris à la prochaine actualisation.');
+    }
+    setFeedback('archiveMessage', summary.join(' ') || 'Les dossiers sont à jour.');
+    return result;
+  } catch {
+    setFeedback('archiveMessage', 'Impossible d’actualiser les dossiers. Réessayez.', 'error');
+    return null;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function queueSavedRefresh() {
+  savedRefreshQueue = savedRefreshQueue.then(refreshSavedDossiers);
+  return savedRefreshQueue;
+}
+
+function selectTab(tab) {
+  for (const candidate of tabs) {
+    const active = candidate === tab;
+    candidate.setAttribute('aria-selected', String(active));
+    candidate.tabIndex = active ? 0 : -1;
+    el(candidate.getAttribute('aria-controls')).hidden = !active;
+  }
+  if (tab.id === 'savedTab') refreshSavedOffers();
+}
+
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener('click', () => selectTab(tab));
+  tab.addEventListener('keydown', event => {
+    let target;
+    switch (event.key) {
+      case 'ArrowLeft':
+        target = tabs[(index - 1 + tabs.length) % tabs.length];
+        break;
+      case 'ArrowRight':
+        target = tabs[(index + 1) % tabs.length];
+        break;
+      case 'Home':
+        target = tabs[0];
+        break;
+      case 'End':
+        target = tabs[tabs.length - 1];
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    selectTab(target);
+    target.focus();
+  });
+}
+
+function searchKeywords() {
+  return el('terms').value.split(',').map(term => term.trim()).filter(Boolean);
+}
+
+function syncKeywordButtons() {
+  const keywords = new Set(searchKeywords().map(term => term.toLowerCase()));
+  for (const button of keywordButtons) {
+    button.setAttribute('aria-pressed', String(keywords.has(button.dataset.keyword)));
+  }
+}
+
+for (const button of keywordButtons) {
+  button.addEventListener('click', () => {
+    const keyword = button.dataset.keyword;
+    const terms = searchKeywords();
+    const remaining = terms.filter(term => term.toLowerCase() !== keyword);
+    el('terms').value = (remaining.length === terms.length ? [...terms, keyword] : remaining).join(', ');
+    syncKeywordButtons();
+  });
+}
+
+function offerEmpty(title, description = '') {
+  el('offerEmpty').hidden = !title;
+  el('offerEmptyTitle').textContent = title;
+  el('offerEmptyText').textContent = description;
+  el('offerEmptyText').hidden = !description;
+}
+
+function offerRow(item) {
+  const link = safeLink(item.url);
+  const failed = item.status === 'erreur';
+  const busy = pendingDownloads.has(String(item.place_id));
+  const label = failed ? 'Réessayer' : 'Télécharger';
+  return `
+    <li class="offer-row">
+      <span class="offer-icon" aria-hidden="true"><span class="document-icon"></span></span>
+      <div>
+        <h3 class="offer-title">${escapeHtml(item.title)}</h3>
+        <p class="offer-meta">
+          <span>Consultation n° ${escapeHtml(item.place_id)}</span>
+          ${failed ? '<span class="offer-warning">Échec du téléchargement</span>' : ''}
+        </p>
+      </div>
+      <div class="offer-actions">
+        ${link ? `<a class="offer-link" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">Voir sur PLACE <span aria-hidden="true">↗</span></a>` : ''}
+        <button class="offer-download" type="button" data-offer-id="${escapeHtml(item.place_id)}" data-label="${label}" ${busy ? 'disabled' : ''}>
+          <span aria-hidden="true">↓</span><span data-download-label>${busy ? 'Téléchargement…' : label}</span>
+        </button>
+      </div>
+    </li>`;
+}
+
+async function refreshOffers(page = offerPage) {
+  const request = ++offerRequest;
+  const panel = el('offerListPanel');
+  panel.setAttribute('aria-busy', 'true');
+  el('prevOffer').disabled = true;
+  el('nextOffer').disabled = true;
+  try {
+    const result = await api('/api/catalogue/propositions?page=' + page);
+    if (request !== offerRequest) return;
+    if (page > result.pages) return await refreshOffers(result.pages);
+
+    offerPage = result.page;
+    offerPages = result.pages;
+    el('offerNavigation').hidden = offerPages <= 1;
+    el('offerPager').textContent = `Page ${offerPage} sur ${offerPages}`;
+    el('offerCount').hidden = false;
+    el('offerCount').textContent = countLabel(result.total, 'dossier disponible', 'dossiers disponibles');
+    el('offers').innerHTML = result.items.map(offerRow).join('');
+    if (result.items.length) {
+      offerEmpty('');
+    } else {
+      offerEmpty('Aucun dossier à télécharger', hasSearched
+        ? 'Essayez d’autres mots-clés.'
+        : 'Lancez une recherche pour retrouver des consultations sur PLACE.');
+    }
+  } finally {
+    if (request === offerRequest) {
+      el('prevOffer').disabled = offerPage <= 1;
+      el('nextOffer').disabled = offerPage >= offerPages;
+      panel.setAttribute('aria-busy', 'false');
+    }
+  }
+}
+
+function showCatalogueError() {
+  if (!el('offerCount').hidden) {
+    setFeedback('offerMessage', 'Impossible d’actualiser la liste. Réessayez.', 'error');
+  } else {
+    offerEmpty('Liste indisponible', 'Relancez la recherche pour réessayer.');
+  }
+}
+
+function setDownloadButton(button, busy) {
+  button.disabled = busy;
+  button.querySelector('[data-download-label]').textContent = busy ? 'Téléchargement…' : button.dataset.label;
+}
+
+function showDownloadState(state, title, {file = '', pieces, detail = '', step = '', source = ''} = {}) {
+  el('downloadDialog').dataset.state = state;
+  el('downloadStatusIcon').textContent = {pending: '…', success: '✓', error: '!'}[state];
+  el('downloadDialogTitle').textContent = title;
+
+  const hasPieces = Number.isInteger(pieces) && pieces >= 0;
+  el('downloadReceipt').hidden = !file && !hasPieces;
+  el('downloadFileRow').hidden = !file;
+  el('downloadFile').textContent = file;
+  el('downloadPiecesRow').hidden = !hasPieces;
+  el('downloadPieces').textContent = hasPieces ? String(pieces) : '';
+
+  el('downloadError').hidden = !detail;
+  el('downloadErrorStep').hidden = !step;
+  el('downloadErrorStep').textContent = step;
+  el('downloadErrorMessage').textContent = detail;
+  el('downloadRefreshStatus').textContent = '';
+  const link = el('downloadPlaceLink');
+  link.hidden = !source;
+  if (source) link.href = source;
+  else link.removeAttribute('href');
+}
+
+async function downloadOffer(event) {
+  const button = event.target.closest('button[data-offer-id]');
+  if (!button) return;
+  const id = button.dataset.offerId;
+  if (pendingDownloads.has(id)) return;
+
+  const row = button.closest('.offer-row');
+  const source = safeLink(row.querySelector('.offer-link')?.href);
+  const dialog = el('downloadDialog');
+  const attempt = ++downloadAttempt;
+  const isCurrentAttempt = () => dialog.open && attempt === downloadAttempt;
+  el('downloadSubject').textContent = row.querySelector('.offer-title').textContent;
+  el('downloadReference').textContent = 'Consultation n° ' + id;
+  showDownloadState('pending', 'Téléchargement en cours…');
+  if (!dialog.open) dialog.showModal();
+
+  pendingDownloads.add(id);
+  setDownloadButton(button, true);
+  setFeedback('offerMessage', '');
+  try {
+    const result = await api('/api/catalogue/telecharger/' + encodeURIComponent(id), {method: 'POST'});
+    if (result.status === 'telecharge') {
+      if (isCurrentAttempt()) {
+        showDownloadState('success', result.already ? 'Dossier déjà enregistré' : 'Dossier enregistré', {
+          file: result.fichier,
+          pieces: result.pieces
+        });
+        el('downloadRefreshStatus').textContent = 'Actualisation des dossiers existants en arrière-plan…';
+      }
+      queueSavedRefresh().then(refresh => {
+        if (!isCurrentAttempt()) return;
+        const status = el('downloadRefreshStatus');
+        if (!refresh) {
+          status.textContent = 'Actualisation impossible. Réessayez depuis Dossiers existants.';
+        } else if (refresh.failed || refresh.unreadable || refresh.analysis_failed || refresh.model_unavailable) {
+          status.textContent = 'Actualisation terminée avec des éléments à vérifier dans Dossiers existants.';
+        } else {
+          status.textContent = 'Dossiers existants actualisés.';
+        }
+      });
+    } else if (isCurrentAttempt()) {
+      showDownloadState('error', 'Échec du téléchargement', {
+        detail: result.message || 'PLACE n’a pas fourni le dossier demandé.',
+        step: result.etape,
+        source: safeLink(result.url) || source
+      });
+    }
+    await refreshOffers().catch(showCatalogueError);
+  } catch (error) {
+    if (isCurrentAttempt()) {
+      showDownloadState('error', 'Échec du téléchargement', {detail: error.message, source});
+    }
+  } finally {
+    pendingDownloads.delete(id);
+    for (const current of el('offers').querySelectorAll('button[data-offer-id]')) {
+      if (current.dataset.offerId === id) setDownloadButton(current, false);
+    }
+  }
+}
+
+function changeOfferPage(step) {
+  const page = Math.max(1, Math.min(offerPages, offerPage + step));
+  if (page !== offerPage) refreshOffers(page).catch(showCatalogueError);
+}
+
+async function search(event) {
+  event.preventDefault();
+  const button = el('searchBtn');
+  const keywords = searchKeywords();
+  if (button.disabled) return;
+  if (!keywords.length) {
+    setFeedback('message', 'Saisissez au moins un mot-clé.', 'error');
+    el('terms').focus();
+    return;
+  }
+  button.disabled = true;
+  el('searchButtonLabel').textContent = 'Recherche…';
+  setFeedback('message', 'Recherche et vérification des consultations sur PLACE…');
+  setFeedback('offerMessage', '');
+  try {
+    const result = await api('/api/catalogue/chercher', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({keywords: keywords.join(', '), max_notices: Number(el('maximum').value)})
+    });
+    hasSearched = true;
+    const examined = countLabel(result.examines, 'avis examiné', 'avis examinés');
+    const verified = countLabel(result.verifies, 'dossier proposé', 'dossiers proposés');
+    setFeedback('message', `${examined} · ${verified} pour cette recherche.`, result.verifies ? 'success' : 'info');
+    await refreshOffers(1).catch(showCatalogueError);
+  } catch {
+    setFeedback('message', 'La recherche a échoué. Réessayez dans quelques instants.', 'error');
+  } finally {
+    button.disabled = false;
+    el('searchButtonLabel').textContent = 'Rechercher';
+  }
+}
+
+el('searchForm').addEventListener('submit', search);
+el('terms').addEventListener('input', syncKeywordButtons);
+el('offers').addEventListener('click', downloadOffer);
+el('prevOffer').addEventListener('click', () => changeOfferPage(-1));
+el('nextOffer').addEventListener('click', () => changeOfferPage(1));
+el('refreshSavedBtn').addEventListener('click', queueSavedRefresh);
+el('savedOffers').addEventListener('click', openSavedFolder);
+syncKeywordButtons();
+refreshSavedOffers();
+refreshOffers().catch(showCatalogueError);
+</script>
+</body>
+</html>

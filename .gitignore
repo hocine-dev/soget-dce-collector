@@ -1,0 +1,18 @@
+# Données et documents générés par l’application
+/data/
+
+# Environnements virtuels et caches Python
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+
+# Configuration locale et certificats
+/.env
+/.env.*
+!/.env.example
+/.certs/
+/.aws/
