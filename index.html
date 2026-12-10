@@ -13,16 +13,33 @@
 
     * { box-sizing: border-box; }
     [hidden] { display: none; }
-    body { margin: 0; }
-    main {
+    body {
       display: flex;
       flex-direction: column;
       min-height: 100vh;
+      margin: 0;
+    }
+    main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
       padding: clamp(14px, 3vw, 36px);
     }
     h1 { margin: 0 0 20px; font-size: clamp(24px, 4vw, 32px); }
     h2 { margin: 0 0 16px; font-size: 19px; }
     .muted { color: #526379; }
+    .site-footer {
+      padding: 16px;
+      border-top: 1px solid #cbd6e2;
+      color: #526379;
+      font-size: .875rem;
+      text-align: center;
+    }
+    .site-footer a {
+      color: #174e90;
+      font-weight: 650;
+      text-underline-offset: .15em;
+    }
 
     button {
       border: 0;
@@ -587,6 +604,11 @@
     </section>
   </section>
 </main>
+
+<footer class="site-footer">
+  Réalisé par <a href="https://github.com/hocine-dev" aria-label="Hocine Hamama sur GitHub">Hocine Hamama</a>
+  dans le cadre du projet <a href="https://www.smartlogilab.com/sll/index.html">SmartLogiLab</a>.
+</footer>
 
 <dialog class="download-dialog" id="downloadDialog" aria-labelledby="downloadDialogTitle">
   <div class="download-dialog-header">
